@@ -394,9 +394,8 @@ def relabel_sequential(label_field, offset=1):
     new_max_label = offset - 1 + len(labels0)
     new_labels0 = np.arange(offset, new_max_label + 1)
     output_type = label_field.dtype
-    required_type = np.min_scalar_type(new_max_label)
-    if np.dtype(required_type).itemsize > np.dtype(label_field.dtype).itemsize:
-        output_type = required_type
+    if new_max_label > np.iinfo(output_type).max:
+        output_type = np.min_scalar_type(new_max_label)
     forward_map = np.zeros(max_label + 1, dtype=output_type)
     forward_map[labels0] = new_labels0
     inverse_map = np.zeros(new_max_label + 1, dtype=output_type)

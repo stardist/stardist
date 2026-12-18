@@ -1,7 +1,15 @@
 import numpy as np
-from stardist.matching import matching, _shuffle_labels, group_matching_labels
+from stardist.matching import matching, _shuffle_labels, group_matching_labels, relabel_sequential
 from stardist.data import test_image_nuclei_2d
 from skimage.draw import disk
+
+
+def test_relabel_signed_offset():
+    labels = np.array([0, 1, 2, 1], dtype=np.int8)
+    relabeled, forward, inverse = relabel_sequential(labels, offset=127)
+    np.testing.assert_array_equal(relabeled, [0, 127, 128, 127])
+    np.testing.assert_array_equal(forward[labels], relabeled)
+    np.testing.assert_array_equal(inverse[relabeled], labels)
 
 
 def test_matching():
