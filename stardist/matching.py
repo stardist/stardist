@@ -236,7 +236,7 @@ def matching_dataset(y_true, y_pred, thresh=0.5, criterion='iou', by_image=False
     """
     len(y_true) == len(y_pred) or _raise(ValueError("y_true and y_pred must have the same length."))
     return matching_dataset_lazy (
-        tuple(zip(y_true,y_pred)), thresh=thresh, criterion=criterion, by_image=by_image, show_progress=show_progress, parallel=parallel,
+        zip(y_true,y_pred), thresh=thresh, criterion=criterion, by_image=by_image, show_progress=show_progress, parallel=parallel,
     )
 
 
@@ -262,15 +262,16 @@ def matching_dataset_lazy(y_gen, thresh=0.5, criterion='iou', by_image=False, sh
         with ThreadPoolExecutor() as pool:
             stats_all = tuple(pool.map(fn, tqdm(y_gen,**tqdm_kwargs)))
     else:
-        stats_all = tuple (
+        stats_all = (
             matching(y_t, y_p, thresh=thresh, criterion=criterion, report_matches=False)
             for y_t,y_p in tqdm(y_gen,**tqdm_kwargs)
         )
 
     # accumulate results over all images for each threshold separately
-    n_images, n_threshs = len(stats_all), len(thresh)
-    accumulate = [{} for _ in range(n_threshs)]
+    n_images = 0
+    accumulate = [{} for _ in range(len(thresh))]
     for stats in stats_all:
+        n_images += 1
         for i,s in enumerate(stats):
             acc = accumulate[i]
             for k,v in s._asdict().items():
