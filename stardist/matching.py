@@ -13,7 +13,9 @@ matching_criteria = dict()
 def label_are_sequential(y):
     """ returns true if y has only sequential labels from 1... """
     labels = np.unique(y)
-    return (set(labels)-{0}) == set(range(1,1+labels.max()))
+    if labels.size == 0:
+        return True
+    return bool(labels[0] >= 0 and np.count_nonzero(labels) == int(labels[-1]))
 
 
 def is_array_of_integers(y):
