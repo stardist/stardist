@@ -167,7 +167,7 @@ def sample_points(n_samples, mask, prob=None, b=2):
     else:
         mask_b = True
 
-    points = np.nonzero(mask & mask_b)
+    points = np.nonzero(np.logical_and(mask, mask_b))
 
     if prob is not None:
         # weighted sampling via prob
