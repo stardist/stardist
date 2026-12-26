@@ -377,7 +377,7 @@ def mask_to_categorical(y, n_classes, classes, return_cls_dict=False):
             raise ValueError(f"Wrong class id '{cls}' (for n_classes={n_classes})")
 
     # set 0/1 background prob (unaffected by None values for class ids)
-    y_mask[...,0] = (y==0)
+    y_mask[...,0] = np.maximum(y_mask[...,0], y == 0)
 
     if return_cls_dict:
         return y_mask, cls_dict
