@@ -249,6 +249,8 @@ def matching_dataset_lazy(y_gen, thresh=0.5, criterion='iou', by_image=False, sh
     if np.isscalar(thresh):
         single_thresh = True
         thresh = (thresh,)
+    else:
+        thresh = tuple(thresh)
 
     tqdm_kwargs = {}
     tqdm_kwargs['disable'] = not bool(show_progress)
