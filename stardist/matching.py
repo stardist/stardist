@@ -106,6 +106,19 @@ def f1(tp,fp,fn):
     return (2*tp)/(2*tp+fp+fn) if tp > 0 else 0
 
 
+def _compact_labels(y):
+    # Matching only needs the reverse map. Avoid a dense forward map for
+    # sparse object IDs, e.g. when matching crops of a larger segmentation.
+    if y.size and y.max() > y.size:
+        labels, inverse = np.unique(y, return_inverse=True)
+        if labels[0] != 0:
+            labels = np.insert(labels, 0, 0)
+            inverse += 1
+        return inverse.reshape(y.shape), labels
+    compact, _, reverse = relabel_sequential(y)
+    return compact, reverse
+
+
 def matching(y_true, y_pred, thresh=0.5, criterion='iou', report_matches=False):
     """Calculate detection/instance segmentation metrics between ground truth and predicted label images.
 
@@ -157,8 +170,8 @@ def matching(y_true, y_pred, thresh=0.5, criterion='iou', report_matches=False):
     if thresh is None: thresh = 0
     thresh = float(thresh) if np.isscalar(thresh) else map(float,thresh)
 
-    y_true, _, map_rev_true = relabel_sequential(y_true)
-    y_pred, _, map_rev_pred = relabel_sequential(y_pred)
+    y_true, map_rev_true = _compact_labels(y_true)
+    y_pred, map_rev_pred = _compact_labels(y_pred)
 
     overlap = label_overlap(y_true, y_pred, check=False)
     scores = matching_criteria[criterion](overlap)
